@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf3e8">
+<meta name="description" content="Собери число: передвинь три ползунка, чтобы их сумма совпала с заданным числом.">
+<title>Собери число</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237e2d3c'/%3E%3Cpath d='M14 20h36M14 32h36M14 44h36' stroke='%23f6dfbc' stroke-width='4' stroke-linecap='round'/%3E%3Cg fill='%23fff8ed'%3E%3Ccircle cx='24' cy='20' r='6'/%3E%3Ccircle cx='40' cy='32' r='6'/%3E%3Ccircle cx='30' cy='44' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbf3e8;--ink:#3e2925;--muted:#806b60;--wine:#7e2d3c;--thumb:36px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100svh;color:var(--ink);font-family:ui-rounded,"Nunito","Avenir Next","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 100% 0%,#f5dfc6 0,transparent 45%),radial-gradient(ellipse at 0% 100%,#f3e0d5 0,transparent 45%),var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #c98b35;outline-offset:3px}
+main{width:100%;max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+header{padding:0 4px 2px}
+.eyebrow{display:flex;align-items:center;gap:7px;color:var(--wine);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;line-height:1.05;letter-spacing:-.025em;margin:0 0 7px;font-weight:700}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.notice{display:none;background:#fff0cf;border:1px solid #e8cf9f;border-radius:16px;padding:11px 13px;font-size:13px;line-height:1.45}
+.notice.show{display:block}
+.board{position:relative;overflow:hidden;background:linear-gradient(135deg,#873443,#6e2433);color:#fff9ef;border-radius:26px;padding:16px 18px 14px;box-shadow:0 12px 28px rgba(112,42,52,.18);transition:background .3s}
+.board:before{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,240,215,.13);border-radius:50%;right:-65px;top:-100px;box-shadow:0 0 0 22px rgba(255,240,215,.025),0 0 0 44px rgba(255,240,215,.02);pointer-events:none}
+.scores{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;position:relative}
+.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f2d9c6}
+.score{font-family:Georgia,"Times New Roman",serif;font-size:64px;line-height:1.05;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:3px}
+.current{text-align:right;color:#ffdaa1;font-size:52px}
+.right{text-align:right}
+.divider{width:1px;height:62px;background:rgba(255,239,218,.2);margin:0 8px}
+.equation{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0 10px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.term{min-width:43px;text-align:center;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.11)}
+.op{opacity:.6;font-weight:400}
+.progress{height:6px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden}
+.progress>div{height:100%;width:0;border-radius:inherit;background:#f4ca8c;transition:width .18s ease}
+.status{margin:10px 0 0;text-align:center;font-size:14px;line-height:1.35;color:#fff3e5;min-height:19px}
+.board.win{background:linear-gradient(135deg,#356d59,#285a49);animation:win .55s ease}
+.board.win .label{color:#e2efdf}
+.board.win .current{color:#fff}
+.board.win .progress>div{background:#d8efbd}
+.board.win .status{font-size:20px;font-weight:700}
+@keyframes win{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+.sliders{display:flex;flex-direction:column;gap:10px}
+.card{--c:#a34c3c;--soft:#f7e7de;background:#fffdf8;border:1px solid #efdfcf;border-radius:21px;padding:12px 15px 10px;box-shadow:0 4px 14px rgba(100,62,39,.045)}
+.card.s1{--c:#a94438;--soft:#f8e6df}
+.card.s2{--c:#a76b16;--soft:#f8edda}
+.card.s3{--c:#367767;--soft:#e4efe7}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-name{display:flex;align-items:center;gap:10px;min-width:0}
+.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--c);font-weight:800;font-size:16px;flex:none}
+.name{font-size:14px;font-weight:700;line-height:1.2}
+.range-note{font-size:12px;color:var(--muted);margin-top:3px}
+.adjust{display:flex;align-items:center;gap:3px}
+.value{min-width:52px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:34px;line-height:1;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+.step{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--c);font-size:23px;line-height:1;display:grid;place-items:center;padding:0}
+.step:active{transform:scale(.93)}
+.step:disabled{opacity:.35;cursor:default;transform:none}
+.slider-wrap{position:relative;margin-top:5px;padding-bottom:21px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:42px;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y;position:relative;z-index:2}
+input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:99px;background:linear-gradient(to right,var(--c) 0,var(--c) var(--fill,0%),#eee3d6 var(--fill,0%),#eee3d6 100%)}
+input[type=range]::-moz-range-track{height:9px;border-radius:99px;background:linear-gradient(to right,var(--c) 0,var(--c) var(--fill,0%),#eee3d6 var(--fill,0%),#eee3d6 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-13.5px;border:4px solid var(--c);border-radius:50%;background:#fffdf8;box-shadow:0 3px 8px rgba(65,37,25,.22)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:4px solid var(--c);border-radius:50%;background:#fffdf8;box-shadow:0 3px 8px rgba(65,37,25,.22)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.08)}
+.dots,.ticks{position:absolute;left:0;right:0;pointer-events:none}
+.dots{top:0;height:42px;z-index:1}
+.ticks{bottom:0;height:18px}
+.dot,.tick{position:absolute;left:calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--i) / 10);transform:translateX(-50%)}
+.dot{top:19px;width:4px;height:4px;border-radius:50%;background:#cbb9a7}
+.dot.passed{background:rgba(255,255,255,.75)}
+.tick{font-size:11px;line-height:18px;color:#887366;font-variant-numeric:tabular-nums;user-select:none}
+.tick.active{color:var(--c);font-weight:800}
+.actions{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:2px}
+.btn{min-height:52px;border-radius:17px;border:1px solid transparent;padding:10px 12px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary{background:var(--wine);color:#fff9ef;box-shadow:0 5px 12px rgba(126,45,60,.16)}
+.secondary{background:transparent;border-color:#dfc9b6;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.hint{text-align:center;margin:0;padding:0 5px;min-height:35px;color:var(--muted);font-size:12px;line-height:1.45}
+.hint button{border:0;background:none;color:var(--wine);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media(min-width:600px){main{padding-top:40px;gap:16px}.card{padding:16px 20px 14px}h1{font-size:42px}}
+@media(max-height:740px) and (max-width:600px){main{gap:8px;padding-top:12px}h1{font-size:28px;margin-bottom:4px}.eyebrow{display:none}.card{padding-top:8px;padding-bottom:7px}.value{font-size:29px}.score{font-size:48px}.current{font-size:40px}.board{padding:12px 16px}.equation{margin:8px 0}.sliders{gap:8px}}
+@media(min-height:741px) and (max-height:900px) and (max-width:599px){
+main{gap:9px;padding-top:14px;padding-bottom:12px}
+.eyebrow{margin-bottom:3px}h1{font-size:30px;margin-bottom:4px}
+.subtitle{font-size:13px}
+.board{padding:12px 18px 11px}.score{font-size:54px}.current{font-size:46px}.divider{height:50px}
+.equation{margin:8px 0 8px}.equation .term{padding:2px 8px;font-size:16px}.status{margin-top:8px}
+.sliders{gap:8px}.card{padding-top:9px;padding-bottom:8px}.slider-wrap{margin-top:1px}
+input[type=range],.dots{height:38px}
+.btn{min-height:48px}.hint{min-height:30px}
+}
+@media(max-width:350px){--thumb:30px;main{padding-left:8px;padding-right:8px}.card{padding-left:10px;padding-right:10px}.tick{font-size:10px}input[type=range]::-webkit-slider-thumb{margin-top:-10.5px}input[type=range]::-moz-range-thumb{width:22px;height:22px}.badge{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main>
+<header>
+<div class="eyebrow">Небольшая игра с числами</div>
+<h1>Собери число</h1>
+<p class="subtitle">Передвинь ползунки так, чтобы сумма трёх значений стала равна заданному числу.</p>
+</header>
+<div class="notice" id="notice" role="status"></div>
+<section class="board" id="board" aria-label="Задание">
+<div class="scores">
+<div><div class="label">Нужно получить</div><div class="score" id="target">96</div></div>
+<div class="divider"></div>
+<div class="right"><div class="label">Твоя сумма</div><div class="score current" id="sum">0</div></div>
+</div>
+<div class="equation" aria-hidden="true"><span class="term s1" id="t0">0</span><span class="op">+</span><span class="term" id="t1">0</span><span class="op">+</span><span class="term" id="t2">0</span></div>
+<div class="progress" aria-hidden="true"><div id="progress"></div></div>
+<p class="status" id="status" role="status" aria-live="polite">Осталось набрать 96</p>
+</section>
+<section class="sliders" id="sliders" aria-label="Ползунки"></section>
+<div class="actions">
+<button class="btn primary" id="new" type="button"><span aria-hidden="true">✦</span> Новое число</button>
+<button class="btn secondary" id="reset" type="button"><span aria-hidden="true">↺</span> Сбросить</button>
+</div>
+<p class="hint" id="hint" aria-live="polite">Двигай ползунки или нажимай − и + для точной настройки.</p>
+</main>
+<script>
+(() => {
+"use strict";
+const STEPS=[7,8,9], MAX=10, DEFAULT=96;
+const $=id=>document.getElementById(id);
+const solutions=new Map();
+for(let a=0;a<=MAX;a++)for(let b=0;b<=MAX;b++)for(let c=0;c<=MAX;c++){
+ const s=a*7+b*8+c*9;
+ if(!solutions.has(s))solutions.set(s,[]);
+ solutions.get(s).push([a,b,c]);
+}
+let target=DEFAULT, values=[0,0,0], won=false, moves=0, hintSolution=null;
+const controls=[];
+const notice=$("notice");
+
+function showNotice(text){notice.textContent=text;notice.classList.toggle("show",!!text)}
+
+STEPS.forEach((step,i)=>{
+ const card=document.createElement("div");
+ card.className="card s"+(i+1);
+ card.innerHTML=
+ '<div class="card-head"><div class="card-name"><span class="badge" aria-hidden="true">+' + step + '</span><div><label class="name" for="slider'+i+'">Шаг '+step+'</label><div class="range-note" id="note'+i+'">от 0 до '+step*MAX+'</div></div></div>'+
+ '<div class="adjust"><button class="step" type="button" aria-label="Уменьшить ползунок с шагом '+step+'">−</button><output class="value" for="slider'+i+'">0</output><button class="step" type="button" aria-label="Увеличить ползунок с шагом '+step+'">+</button></div></div>'+
+ '<div class="slider-wrap"><input type="range" id="slider'+i+'" min="0" max="'+MAX+'" step="1" value="0"><div class="dots" aria-hidden="true"></div><div class="ticks" aria-hidden="true"></div></div>';
+ const input=card.querySelector("input");
+ const [minus,plus]=card.querySelectorAll("button");
+ const dots=[],ticks=[];
+ for(let k=0;k<=MAX;k++){
+  const d=document.createElement("span"),t=document.createElement("span");
+  d.className="dot";t.className="tick";
+  d.style.setProperty("--i",k);t.style.setProperty("--i",k);
+  t.textContent=k*step;
+  card.querySelector(".dots").append(d);card.querySelector(".ticks").append(t);
+  dots.push(d);ticks.push(t);
+ }
+ $("sliders").append(card);
+ controls.push({input,minus,plus,output:card.querySelector("output"),dots,ticks});
+ input.addEventListener("input",()=>setValue(i,Number(input.value)));
+ input.addEventListener("change",countMove);
+ minus.addEventListener("click",()=>nudge(i,-1));
+ plus.addEventListener("click",()=>nudge(i,1));
+});
+
+function sum(){return values.reduce((s,v,i)=>s+v*STEPS[i],0)}
+function setValue(i,k){
+ values[i]=Math.max(0,Math.min(MAX,k));
+ render();
+}
+function nudge(i,d){
+ const next=Math.max(0,Math.min(MAX,values[i]+d));
+ if(next===values[i])return;
+ setValue(i,next);countMove();
+}
+function countMove(){moves++;renderHint()}
+
+function render(){
+ const s=sum(), success=s===target;
+ $("target").textContent=target;
+ $("sum").textContent=s;
+ controls.forEach((c,i)=>{
+  const v=values[i], actual=v*STEPS[i];
+  c.input.value=String(v);
+  c.input.setAttribute("aria-valuetext",String(actual));
+  c.input.style.setProperty("--fill","calc(var(--thumb) / 2 + (100% - var(--thumb)) * "+v+" / 10)");
+  c.output.textContent=actual;
+  c.minus.disabled=v===0;c.plus.disabled=v===MAX;
+  $("t"+i).textContent=actual;
+  c.dots.forEach((d,k)=>d.classList.toggle("passed",k<=v && v>0));
+  c.ticks.forEach((t,k)=>t.classList.toggle("active",k===v));
+ });
+ $("progress").style.width=(target===0?(s===0?100:0):Math.min(100,s/target*100))+"%";
+ $("board").classList.toggle("win",success);
+ const status=success?"🎉 Получилось!":s<target?"Осталось набрать "+(target-s):"На "+(s-target)+" больше, чем нужно";
+ if($("status").textContent!==status)$("status").textContent=status;
+ if(success&&!won){won=true;celebrate()}
+ if(!success&&won){won=false;clearConfetti()}
+ renderHint();
+}
+
+function renderHint(){
+ const box=$("hint");
+ if(won){box.textContent="Отличная работа! Попробуй ещё раз с новым числом.";return}
+ if(hintSolution){
+  const i=hintSolution.findIndex((v,j)=>v!==values[j]);
+  if(i>=0){
+   // Keep the same slider stable until the player follows the hint.
+   const first=0;
+   const j=hintSolution.findIndex((v,k)=>v!==values[k]);
+   box.textContent="Подсказка: на ползунке с шагом "+STEPS[j]+" поставь "+(hintSolution[j]*STEPS[j])+".";
+   return;
+  }
+ }
+ if(moves>=4){
+  if(!box.querySelector("button")){
+   box.replaceChildren(document.createTextNode("Не сразу получается? "));
+   const b=document.createElement("button");
+   b.type="button";b.textContent="Показать подсказку";
+   b.addEventListener("click",()=>{
+    const list=solutions.get(target);
+    hintSolution=list.reduce((best,cur)=>{
+      const dist=x=>x.reduce((s,v,i)=>s+Math.abs(v-values[i]),0);
+      return dist(cur)<dist(best)?cur:best;
+    },list[0]);
+    renderHint();
+   });
+   box.append(b);
+  }
+  return;
+ }
+ box.textContent="Двигай ползунки или нажимай − и + для точной настройки.";
+}
+
+function reset(clearHint=true){
+ values=[0,0,0];moves=0;
+ if(clearHint)hintSolution=null;
+ clearConfetti();
+ won=false;
+ render();
+}
+
+function init(){
+ const params=new URLSearchParams(location.search);
+ if(params.has("n")){
+  const raw=(params.get("n")||"").trim();
+  const n=/^\d+$/.test(raw)?Number(raw):NaN;
+  if(params.getAll("n").length===1 && Number.isSafeInteger(n) && solutions.has(n)){
+   target=n;
+  }else{
+   target=DEFAULT;
+   if(!Number.isSafeInteger(n)||params.getAll("n").length!==1){
+    showNotice("В ссылке указано некорректное число. Нужно целое число от 0 до 240. Пока играем с числом 96 — или нажми «Новое число».");
+   }else{
+    const lower=[...solutions.keys()].filter(x=>x<n).sort((a,b)=>b-a)[0];
+    const upper=[...solutions.keys()].filter(x=>x>n).sort((a,b)=>a-b)[0];
+    const near=[lower,upper].filter(x=>x!==undefined);
+    showNotice("Число "+n+" нельзя собрать этими ползунками: доступны суммы от 0 до 240, но не все значения между ними. "+(near.length?"Ближайшие возможные числа: "+near.join(" и ")+". ":"")+"Пока играем с числом 96 — или нажми «Новое число».");
+   }
+  }
+ }
+ render();
+}
+
+$("reset").addEventListener("click",()=>reset(true));
+$("new").addEventListener("click",()=>{
+ const pool=[...solutions.keys()].filter(n=>n>=40&&n<=150&&n!==target);
+ target=pool[Math.floor(Math.random()*pool.length)];
+ showNotice("");
+ try{
+  const url=new URL(location.href);
+  url.searchParams.set("n",String(target));
+  history.replaceState(null,"",url.pathname+url.search+url.hash);
+ }catch(e){/* Local files may restrict history updates. */}
+ reset(true);
+});
+
+const canvas=$("confetti"),ctx=canvas.getContext("2d");
+let frame=0,particles=[];
+function clearConfetti(){
+ cancelAnimationFrame(frame);frame=0;particles=[];
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+function celebrate(){
+ try{if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.isActive)navigator.vibrate(35)}catch(e){}
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ clearConfetti();
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const colors=["#7e2d3c","#d99a3d","#367767","#e6b7a0","#c65d45","#f0c96b"];
+ particles=Array.from({length:130},(_,i)=>({
+  x:w*(i%2===0?.2:.8)+(Math.random()-.5)*60,
+  y:Math.min(h*.3,180),
+  vx:(Math.random()-.5)*10+(i%2===0?2:-2),
+  vy:-Math.random()*9-3,
+  size:5+Math.random()*6,
+  angle:Math.random()*6.28,spin:(Math.random()-.5)*.25,
+  color:colors[i%colors.length]
+ }));
+ const start=performance.now();let last=start;
+ function tick(now){
+  const dt=Math.min(2,(now-last)/16.67);last=now;
+  const elapsed=now-start;
+  ctx.clearRect(0,0,w,h);
+  if(elapsed>3200){clearConfetti();return}
+  ctx.globalAlpha=Math.min(1,(3200-elapsed)/700);
+  for(const p of particles){
+   p.vy+=.25*dt;p.vx*=Math.pow(.99,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.fillStyle=p.color;
+   ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.65);ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+init();
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
+})();
+</script>
+</body>
+</html>
